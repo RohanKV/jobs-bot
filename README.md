@@ -42,9 +42,9 @@ Personal profiles and resumes are **gitignored** — they stay on your machine.
 | `profile.yaml` + `resume.pdf` | Default `rohan` profile at repo root (local) |
 
 ```bash
-cp -r profiles/_example profiles/himanshu
-# edit profiles/himanshu/profile.yaml, add resume.pdf
-python -m job_bot.cli init --profile himanshu
+cp -r profiles/_example profiles/<your_profile_name>
+# edit profiles/<your_profile_name>/profile.yaml, add resume.pdf
+python -m job_bot.cli init --profile <your_profile_name>
 ```
 
 ## Requirements
