@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Bot — Approval Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; margin: 0; color: #1a1a1a; background: #fafafa; }
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: #1a1a2e; color: #fff;
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .topbar h1 { margin: 0; font-size: 1.1rem; font-weight: 600; }
+    .topbar-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .container { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
+    h2 { margin: 1.5rem 0 0.75rem; font-size: 1.1rem; }
+    .card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 0.75rem; }
+    .meta { color: #555; font-size: 0.9rem; margin-top: 0.25rem; }
+    .actions { margin-top: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    button, .btn {
+      padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer;
+      text-decoration: none; display: inline-block; font-size: 0.9rem; font-weight: 500;
+    }
+    .approve { background: #0a7; color: #fff; }
+    .reject { background: #c33; color: #fff; }
+    .submit { background: #06c; color: #fff; }
+    .apply { background: #f60; color: #fff; }
+    .apply-lg { background: #f60; color: #fff; font-size: 1rem; padding: 0.6rem 1.25rem; font-weight: 600; }
+    .view { background: #eee; color: #222; }
+    .empty { color: #777; }
+    .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; background: #f3f3f3; font-size: 0.8rem; margin-right: 0.25rem; }
+    .score { background: #e8f5e9; color: #2e7d32; }
+    .flash { padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
+    .flash.success { background: #e8f5e9; color: #2e7d32; }
+    .flash.error { background: #ffebee; color: #c62828; }
+    .stats { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .stat { background: #fff; border: 1px solid #ddd; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.9rem; }
+    .hint { background: #fff8e1; border: 1px solid #ffe082; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap; }
+    .card-title { flex: 1; min-width: 200px; }
+    form.inline { display: inline; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>Job Bot Dashboard</h1>
+      <span class="meta" style="color:#aaa">Profile: {{ profile_id }}</span>
+    </div>
+    <div class="topbar-actions">
+      <form method="post" action="{{ url_for('apply_matched_route') }}?profile={{ profile_id }}" class="inline">
+        <input type="hidden" name="limit" value="5">
+        <input type="hidden" name="profile_id" value="{{ profile_id }}">
+        <button class="apply-lg" type="submit">Apply to top 5 jobs</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="stats">
+      <div class="stat"><strong>{{ stats.get('matched', 0) }}</strong> matched</div>
+      <div class="stat"><strong>{{ pending|length }}</strong> pending approval</div>
+      <div class="stat"><strong>{{ stats.get('pending_approval', 0) }}</strong> in progress</div>
+    </div>
+
+    <div class="hint">
+      <strong>How it works:</strong>
+      1) Click <strong>Apply</strong> to fill a Naukri form in Chrome →
+      2) Review the filled application →
+      3) Click <strong>Approve</strong> or <strong>Reject</strong>
+    </div>
+
+    <h2>Pending approval ({{ pending|length }}) — Approve / Reject here</h2>
+    {% if pending %}
+      {% for app in pending %}
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <strong>{{ app.job_title or 'Untitled role' }}</strong>
+              <span class="badge">{{ app.platform }}</span>
+              <div class="meta">{{ app.company or 'Unknown company' }}</div>
+              {% if app.job_url %}<div class="meta"><a href="{{ app.job_url }}" target="_blank">View job on Naukri</a></div>{% endif %}
+            </div>
+            <div class="actions" style="margin-top:0">
+              <a class="btn view" href="{{ url_for('application_detail', app_id=app._id, profile=profile_id) }}">Review details</a>
+              <form method="post" action="{{ url_for('approve', app_id=app._id) }}?profile={{ profile_id }}" class="inline">
+                <button class="approve" type="submit">Approve</button>
+              </form>
+              <form method="post" action="{{ url_for('reject', app_id=app._id) }}?profile={{ profile_id }}" class="inline">
+                <button class="reject" type="submit">Reject</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="empty">Nothing pending yet. Apply to a matched job below — Approve/Reject buttons will appear here.</p>
+    {% endif %}
+
+    <h2>Matched jobs ({{ matched|length }} shown{% if stats.get('matched', 0) > matched|length %}, {{ stats.get('matched', 0) }} total{% endif %}) — Apply here</h2>
+    {% if matched %}
+      {% for job in matched %}
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <strong>{{ job.title }}</strong>
+              <span class="badge score">{{ job.match_score }}</span>
+              <span class="badge">{{ job.platform }}</span>
+              <div class="meta">{{ job.company or 'Unknown company' }} · {{ job.location or '' }}</div>
+              {% if job.experience_required %}<div class="meta">Exp: {{ job.experience_required }}</div>{% endif %}
+              {% if job.url %}<div class="meta"><a href="{{ job.url }}" target="_blank">View on Naukri</a></div>{% endif %}
+            </div>
+            <div class="actions" style="margin-top:0">
+              <form method="post" action="{{ url_for('apply_job_route', job_id=job._id) }}?profile={{ profile_id }}" class="inline">
+                <input type="hidden" name="profile_id" value="{{ profile_id }}">
+                <button class="apply" type="submit">Apply</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="empty">No matched jobs. Run <code>python -m job_bot.cli discover --platform naukri --profile {{ profile_id }}</code></p>
+    {% endif %}
+
+    <h2>Recent activity</h2>
+    {% if recent %}
+      {% for app in recent %}
+        <div class="card">
+          <strong>{{ app.job_title or 'Untitled' }}</strong>
+          <span class="badge">{{ app.status }}</span>
+          <div class="meta">{{ app.platform }} — {{ app.company or '' }}</div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="empty">No application history yet.</p>
+    {% endif %}
+  </div>
+</body>
+</html>

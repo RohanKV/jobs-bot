@@ -1,0 +1,8 @@
+[
+  "Python", "Node.js", "TypeScript", "JavaScript", "PHP", "Java", "Go", "Rust", "C++", "C#",
+  "Flask", "FastAPI", "Express", "Django", "Spring", "Laravel", "Lumen", "React", "ReactJS",
+  "MongoDB", "PostgreSQL", "MySQL", "Redis", "Elasticsearch", "ELK", "pgvector",
+  "AWS", "Azure", "GCP", "Docker", "Kubernetes", "Lambda", "EC2", "S3", "SQS",
+  "RabbitMQ", "Kafka", "NATS", "Microservices", "REST", "GraphQL", "gRPC",
+  "Git", "CI/CD", "Terraform", "Solidity", "Web3", "LLM", "RAG", "Machine Learning"
+]

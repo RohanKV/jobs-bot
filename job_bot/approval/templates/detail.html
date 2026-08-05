@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review — {{ application.job_title }}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 960px; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    pre { white-space: pre-wrap; background: #f8f8f8; padding: 1rem; border-radius: 6px; font-size: 0.9rem; }
+    img { max-width: 100%; border: 1px solid #ddd; border-radius: 6px; }
+    .actions { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+    button { padding: 0.5rem 1rem; border: none; border-radius: 6px; cursor: pointer; color: #fff; }
+    .approve { background: #0a7; }
+    .reject { background: #c33; }
+    .submit { background: #06c; }
+    .back { background: #eee; color: #222; text-decoration: none; padding: 0.5rem 1rem; border-radius: 6px; display: inline-block; margin-bottom: 1rem; }
+    dt { font-weight: 600; margin-top: 0.5rem; }
+    dd { margin: 0.2rem 0 0 0; color: #333; }
+    .hint { color: #666; font-size: 0.85rem; margin-top: 0.15rem; }
+    .suggestion { border: 1px solid #eee; border-radius: 6px; padding: 0.75rem; margin-bottom: 0.5rem; background: #fafafa; }
+    .suggestion-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+    .suggestion-label { font-weight: 600; }
+    .copy-btn { background: #555; color: #fff; font-size: 0.8rem; padding: 0.25rem 0.6rem; flex-shrink: 0; }
+    .copy-btn.copied { background: #0a7; }
+    .suggestion-value { margin-top: 0.35rem; font-family: ui-monospace, monospace; font-size: 0.9rem; white-space: pre-wrap; }
+    .suggestions-intro { color: #555; font-size: 0.9rem; margin-bottom: 0.75rem; }
+  </style>
+</head>
+<body>
+  <a class="back" href="{{ url_for('index', profile=profile_id) }}">← Back</a>
+  <h1>{{ application.job_title or 'Application review' }}</h1>
+  <p>{{ application.company }} · {{ application.platform }}
+    {% if application.filled_fields and application.filled_fields.get('apply_mode') == 'external_manual' %}
+      · <strong>External apply (manual)</strong>
+    {% endif %}
+  </p>
+  {% if application.job_url %}<p><a href="{{ application.job_url }}" target="_blank">Open job posting</a></p>{% endif %}
+  {% if application.filled_fields and application.filled_fields.get('apply_url') %}
+    <p><a href="{{ application.filled_fields.apply_url }}" target="_blank">Open apply page</a></p>
+  {% endif %}
+
+  {% set suggestions = application.filled_fields.fill_suggestions if application.filled_fields else [] %}
+  {% if suggestions %}
+  <div class="card">
+    <h2>Copy-paste suggestions</h2>
+    <p class="suggestions-intro">Match each label to fields on the company form. Click <strong>Copy</strong> to paste into the browser.</p>
+    {% for item in suggestions %}
+      <div class="suggestion">
+        <div class="suggestion-header">
+          <span class="suggestion-label">{{ item.label }}</span>
+          <button type="button" class="copy-btn">Copy</button>
+        </div>
+        {% if item.look_for %}<div class="hint">Look for: {{ item.look_for }}</div>{% endif %}
+        <div class="suggestion-value">{{ item.value }}</div>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if application.screenshot_path %}
+  <div class="card">
+    <h2>Screenshot</h2>
+    {% set shot = application.screenshot_path.split('/')[-1] %}
+    <img src="{{ url_for('screenshot', filename=shot) }}" alt="Application screenshot">
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <h2>All captured fields</h2>
+    {% if application.filled_fields %}
+      <dl>
+        {% for key, value in application.filled_fields.items() %}
+          {% if key != 'fill_suggestions' %}
+            <dt>{{ key }}</dt>
+            <dd>{% if value is string and value|length > 200 %}<pre>{{ value }}</pre>{% else %}{{ value }}{% endif %}</dd>
+          {% endif %}
+        {% endfor %}
+      </dl>
+    {% else %}
+      <p>No field data captured.</p>
+    {% endif %}
+  </div>
+
+  <div class="actions">
+    <form method="post" action="{{ url_for('approve', app_id=application._id) }}?profile={{ profile_id }}"><button class="approve" type="submit">Approve (ready)</button></form>
+    <form method="post" action="{{ url_for('submit', app_id=application._id) }}?profile={{ profile_id }}"><button class="submit" type="submit">Mark submitted</button></form>
+    <form method="post" action="{{ url_for('reject', app_id=application._id) }}?profile={{ profile_id }}"><button class="reject" type="submit">Reject</button></form>
+  </div>
+
+  <script>
+    document.querySelectorAll('.copy-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var block = btn.closest('.suggestion');
+        var text = block.querySelector('.suggestion-value').textContent;
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = 'Copied!';
+          btn.classList.add('copied');
+          setTimeout(function() { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1500);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

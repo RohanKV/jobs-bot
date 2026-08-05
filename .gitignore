@@ -1,0 +1,41 @@
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+venvtickets/
+*.venv
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+
+# Secrets & local config
+.env
+
+# Personal profiles & resumes (never commit)
+# Default profile at repo root:
+profile.yaml
+resume.pdf
+
+# All user profiles under profiles/ (e.g. profiles/himanshu/)
+profiles/**
+!profiles/_example/
+!profiles/_example/**
+
+# Browser sessions & runtime data
+sessions/
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo

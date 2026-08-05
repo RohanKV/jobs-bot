@@ -1,0 +1,69 @@
+# Profile template — copy this folder to create your own profile:
+#   cp -r profiles/_example profiles/yourname
+# Then edit profile.yaml and add resume.pdf
+
+profile_id: yourname   # must match folder name under profiles/
+
+personal:
+  name: "Your Name"
+  email: "you@example.com"
+  phone: "+91XXXXXXXXXX"
+  linkedin: "https://linkedin.com/in/your-handle"
+  github: "https://github.com/your-handle"
+  city: "Mumbai"
+  country: "India"
+
+job_preferences:
+  role: "Backend Developer"
+  role_aliases:
+    - "Backend Engineer"
+    - "Software Engineer"
+  experience_years: 4
+  location_types:
+    - "India"
+    - "Remote"
+  cities:
+    - "Mumbai"
+    - "Bangalore"
+    - "Pune"
+  remote_ok: true
+
+compensation:
+  current_ctc:
+    lpa: null          # REQUIRED before apply — e.g. 13.8
+    annual_inr: null
+  expected_ctc:
+    lpa: null          # REQUIRED before apply — e.g. 18
+    annual_inr: null
+  notice_period_days: 30
+
+resume:
+  filename: "resume.pdf"   # place resume.pdf in this folder
+
+other_details:
+  work_authorization: "Indian Citizen"
+  max_applications_per_day: 20
+  skills_override: []
+
+platforms:
+  naukri:
+    enabled: true
+  instahyre:
+    enabled: false
+  iimjobs:
+    enabled: false
+  wellfound:
+    enabled: false
+  angellist:
+    enabled: false
+  foundit:
+    enabled: false
+
+bot_settings:
+  dry_run: false
+  review_before_submit: true
+  headless_discover: false   # Naukri blocks headless — keep false
+  discover_limit_per_platform: 50
+  manual_apply_timeout_seconds: 900
+  mongo_uri: "mongodb://localhost:27017"
+  mongo_db: "job_bot"
